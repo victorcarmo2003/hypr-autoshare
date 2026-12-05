@@ -35,6 +35,7 @@ hypr-autoshare identify                       # focus the app within 5 s, prints
 hypr-autoshare add class:vesktop monitor      # Vesktop: share the focused monitor, no picker
 hypr-autoshare add flatpak:com.obsproject.Studio monitor:DP-2
 hypr-autoshare add exe:/usr/bin/obs monitor
+hypr-autoshare monitors                       # list your screens (DP-2, HDMI-A-1...)
 hypr-autoshare list
 hypr-autoshare remove class:vesktop
 hypr-autoshare test                           # dry run against the focused window
@@ -56,6 +57,28 @@ Rules live in `~/.config/hypr-autoshare/rules.conf`, first match wins:
 | `monitor:<name>` | a fixed monitor (`hyprctl monitors`) |
 | `previous-window` | the window you used right before the app |
 | `picker` | nothing automatic: shows the normal picker |
+
+### What is a "monitor"?
+
+A monitor is a physical screen. Its name comes from the video-card port the cable is plugged into:
+`DP-2` is a DisplayPort screen, `HDMI-A-1` an HDMI one. Both targets share the **whole** screen,
+with everything open on it:
+
+- `monitor` – the screen you are using at that moment (where the focus is);
+- `monitor:DP-2` – always that screen, wherever you are.
+
+To see your monitor names, with resolution and position so you can tell which is which:
+
+```bash
+hypr-autoshare monitors
+```
+
+```
+  DP-2       1366x768   position 4733,147                LG Electronics LG HD
+  HDMI-A-1   1920x1080  position 2813,0  <- in use now  VIE ATHEN V3 PRO
+```
+
+(`hyprctl monitors` shows the same, in more detail.)
 
 ## How the app is detected
 
@@ -116,6 +139,28 @@ e os comandos prontos para colar. Qualquer um dos três serve:
 - `monitor:DP-2` – sempre esse monitor (nomes em `hyprctl monitors`)
 - `previous-window` – a janela que você estava usando antes do app
 - `picker` – mostra o seletor normal
+
+### O que é "monitor"?
+
+Monitor é a tela física. O nome vem da porta da placa de vídeo onde o cabo está ligado:
+`DP-2` é uma tela no DisplayPort, `HDMI-A-1` uma no HDMI. Nos dois alvos vai a tela **inteira**,
+com tudo o que estiver aberto nela:
+
+- `monitor` – a tela que você está usando naquela hora (onde está o foco);
+- `monitor:DP-2` – sempre essa tela, não importa onde você esteja.
+
+Para ver os nomes das suas telas, com resolução e posição para saber qual é qual:
+
+```bash
+hypr-autoshare monitors
+```
+
+```
+  DP-2       1366x768   position 4733,147                LG Electronics LG HD
+  HDMI-A-1   1920x1080  position 2813,0  <- in use now  VIE ATHEN V3 PRO
+```
+
+(`hyprctl monitors` mostra o mesmo, com mais detalhes.)
 
 ### Limitação
 

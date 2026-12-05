@@ -12,7 +12,7 @@
 
 set -uo pipefail
 
-VERSION="0.1.0"
+VERSION="0.2.0"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr-autoshare"
 RULES="$CONFIG_DIR/rules.conf"
 LOG="${XDG_CACHE_HOME:-$HOME/.cache}/hypr-autoshare.log"
@@ -317,6 +317,17 @@ cmd_test() {
     echo "-> would share: $(resolve_target "$target" || true)"
 }
 
+cmd_monitors() {
+    need hyprctl; need jq
+    echo "Your monitors (use the name in rules, e.g. monitor:NAME):"
+    hyprctl monitors -j | jq -r '.[] | [.name, "\(.width)x\(.height)", "position \(.x),\(.y)",
+        (if .focused then "<- in use now" else "-" end), .description] | @tsv' |
+        while IFS=$'\t' read -r name res pos focus desc; do
+            [[ $focus == - ]] && focus=""
+            printf '  %-10s %-10s %-16s %-14s %s\n' "$name" "$res" "$pos" "$focus" "$desc"
+        done
+}
+
 usage() {
     cat <<EOF
 hypr-autoshare $VERSION — skip the Hyprland screen-share picker for chosen apps
@@ -329,12 +340,18 @@ usage: hypr-autoshare <command>
   add <match> [target]     whitelist an app   (target defaults to "monitor")
   remove <match>           remove a rule
   list                     show rules and install status
+  monitors                 list your monitors (screens) and their names
   test                     dry-run the rules against the focused window
   edit                     open the rules file in \$EDITOR
   log                      follow the log
 
 match : class:<class> | flatpak:<app id> | exe:<path or name> | *
 target: monitor | monitor:<name> | previous-window | picker
+
+A monitor is a physical screen. Its name comes from the port the cable is
+plugged into (DP-2 = DisplayPort, HDMI-A-1 = HDMI). "monitor" shares the whole
+screen you are using right now; "monitor:<name>" always shares that screen.
+Run "hypr-autoshare monitors" to see the names.
 EOF
 }
 
@@ -355,6 +372,7 @@ case $cmd in
     add)       cmd_add "$@" ;;
     remove|rm) cmd_remove "$@" ;;
     list|ls)   cmd_list ;;
+    monitors)  cmd_monitors ;;
     test)      cmd_test ;;
     edit)      ensure_rules; "${EDITOR:-nano}" "$RULES" ;;
     log)       touch "$LOG"; tail -f "$LOG" ;;
